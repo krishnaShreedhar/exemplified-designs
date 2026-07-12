@@ -1,0 +1,34 @@
+# Local environment overrides
+.env
+
+# Runtime data (bind-mounted volume contents)
+data/uploads/
+data/results/
+data/scans.csv
+data/.hf_cache/
+# Keep the gitkeep marker
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.mypy_cache/
+.ruff_cache/
+
+# Docker
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# macOS
+.DS_Store

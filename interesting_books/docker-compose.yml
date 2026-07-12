@@ -1,0 +1,80 @@
+# ── Network ───────────────────────────────────────────────────────────────────
+# Bridge network isolates services; all inter-service calls use service names.
+# To switch to overlay (multi-node Swarm/K8s), change driver: overlay and add
+# swarm-specific options — no code changes required.
+networks:
+  books_net:
+    driver: bridge
+    name: ${NETWORK_NAME:-interesting_books_net}
+
+# ── Services ──────────────────────────────────────────────────────────────────
+services:
+
+  # ── API ─────────────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+      args:
+        # Build-time: controls which PyTorch wheel is installed.
+        # cpu (default) | cuda | mps
+        # See services/api/Dockerfile for details on each option.
+        TORCH_DEVICE: ${TORCH_DEVICE:-cpu}
+    image: interesting-books-api:${VERSION:-latest}
+    container_name: ${API_CONTAINER_NAME:-interesting-books-api}
+    networks:
+      - books_net
+    environment:
+      DATA_DIR: ${DATA_DIR:-/data}
+      UPLOAD_DIR: ${UPLOAD_DIR:-/data/uploads}
+      RESULTS_DIR: ${RESULTS_DIR:-/data/results}
+      SCANS_CSV: ${SCANS_CSV:-/data/scans.csv}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-20971520}
+      ALLOWED_EXTENSIONS: ${ALLOWED_EXTENSIONS:-jpg,jpeg,png}
+      HF_HOME: ${HF_HOME:-/data/.hf_cache}
+      TRANSFORMERS_CACHE: ${HF_HOME:-/data/.hf_cache}
+      TROCR_MODEL: ${TROCR_MODEL:-microsoft/trocr-base-printed}
+      TROCR_DEVICE: ${TROCR_DEVICE:-cpu}
+      OCR_STRIP_COUNT: ${OCR_STRIP_COUNT:-12}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      # Bind mount: host ./data ↔ container /data
+      # Both services share the same path layout through this single volume.
+      - ${DATA_PATH:-./data}:/data
+    ports:
+      # Expose API directly for local dev / curl testing.
+      # In production, remove this and route only through the webapp proxy.
+      - "${API_PORT:-8000}:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      # Allow extra start_period for model download on first boot
+      start_period: 180s
+
+  # ── WebApp ───────────────────────────────────────────────────────────────────
+  webapp:
+    build:
+      context: ./services/webapp
+      dockerfile: Dockerfile
+    image: interesting-books-webapp:${VERSION:-latest}
+    container_name: ${WEBAPP_CONTAINER_NAME:-interesting-books-webapp}
+    networks:
+      - books_net
+    environment:
+      # Read by nginx envsubst at container startup to configure the upstream proxy.
+      API_HOST: ${API_HOST:-api}
+      API_PORT: ${API_PORT:-8000}
+    ports:
+      - "${WEBAPP_PORT:-3000}:80"
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

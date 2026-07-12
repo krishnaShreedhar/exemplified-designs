@@ -1,0 +1,51 @@
+# nginx.conf.template
+# Variables substituted at container startup via envsubst:
+#   ${API_HOST}  — Docker service name of the api container (default: api)
+#   ${API_PORT}  — Port the api service listens on        (default: 8000)
+#
+# All other $-prefixed tokens ($$host, $$uri, etc.) are nginx variables and
+# must be written with double-$$ so envsubst passes them through unchanged.
+
+upstream api_upstream {
+    server ${API_HOST}:${API_PORT};
+    keepalive 16;
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    # ── Static assets ─────────────────────────────────────────────────────
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location / {
+        try_files $$uri $$uri/ /index.html;
+        add_header Cache-Control "no-cache";
+    }
+
+    # ── Health endpoint (Docker healthcheck) ─────────────────────────────
+    location = /health {
+        return 200 "ok\n";
+        add_header Content-Type text/plain;
+    }
+
+    # ── API proxy ─────────────────────────────────────────────────────────
+    # Strip the /api prefix before forwarding so the FastAPI app sees /scans.
+    location /api/ {
+        proxy_pass         http://api_upstream/;
+        proxy_http_version 1.1;
+        proxy_set_header   Connection        "";
+        proxy_set_header   Host              $$host;
+        proxy_set_header   X-Real-IP         $$remote_addr;
+        proxy_set_header   X-Forwarded-For   $$proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $$scheme;
+
+        # OCR can take 30–120 s on CPU; raise timeouts accordingly.
+        proxy_read_timeout  300s;
+        proxy_send_timeout  300s;
+
+        # Allow large shelf photos (must match MAX_UPLOAD_BYTES in api)
+        client_max_body_size 25M;
+    }
+}

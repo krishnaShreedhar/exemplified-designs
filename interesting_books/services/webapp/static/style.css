@@ -1,0 +1,250 @@
+/* ── Reset & Base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #f5f5f0;
+  --surface:     #ffffff;
+  --border:      #e0ddd8;
+  --text:        #1a1a1a;
+  --text-muted:  #6b6b6b;
+  --accent:      #2d6a4f;
+  --accent-light:#d8f3dc;
+  --accent-hover:#1b4332;
+  --danger:      #c0392b;
+  --danger-light:#fdecea;
+  --shadow:      0 1px 3px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.05);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
+}
+
+/* ── Layout ───────────────────────────────────────────────────────────────── */
+header {
+  background: var(--accent);
+  color: #fff;
+  padding: 1.25rem 2rem;
+}
+header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.3px; }
+header .subtitle { font-size: .875rem; opacity: .8; margin-top: .2rem; }
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ── Card ─────────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.section-header h2 { margin-bottom: 0; }
+
+/* ── Drop Zone ────────────────────────────────────────────────────────────── */
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  user-select: none;
+}
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+.drop-zone svg { display: block; margin: 0 auto .75rem; opacity: .5; }
+.drop-zone p { color: var(--text-muted); font-size: .9rem; }
+.drop-zone .link { color: var(--accent); text-decoration: underline; }
+.drop-zone .hint { font-size: .78rem; margin-top: .25rem; }
+
+/* ── File Preview ─────────────────────────────────────────────────────────── */
+.file-preview {
+  margin-top: .75rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: .875rem;
+  color: var(--text-muted);
+}
+.file-preview img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+.file-preview .file-name { font-weight: 500; color: var(--text); }
+.file-preview .file-size { font-size: .78rem; }
+.file-preview.hidden { display: none; }
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem 1.1rem;
+  border: none;
+  border-radius: 6px;
+  font-size: .875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s, opacity .15s;
+}
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.btn-primary  { background: var(--accent); color: #fff; margin-top: .75rem; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+.btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover:not(:disabled) { background: var(--border); }
+
+/* ── Status Messages ──────────────────────────────────────────────────────── */
+.status-msg { min-height: 1.4rem; margin-top: .6rem; font-size: .875rem; border-radius: 4px; padding: .25rem .5rem; }
+.status-info    { color: #0d47a1; background: #e3f2fd; }
+.status-success { color: #1b4332; background: var(--accent-light); }
+.status-error   { color: var(--danger); background: var(--danger-light); }
+
+/* ── Badge ────────────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: .15rem .55rem;
+  border-radius: 12px;
+  font-size: .72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.badge-pending    { background: #f3e8c0; color: #7a5900; }
+.badge-processing { background: #ffe0b2; color: #8d3d00; }
+.badge-completed  { background: var(--accent-light); color: #1b4332; }
+.badge-failed     { background: var(--danger-light); color: var(--danger); }
+
+/* ── Scan List ────────────────────────────────────────────────────────────── */
+.scan-list { display: flex; flex-direction: column; gap: .6rem; }
+
+.scan-card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.scan-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .75rem 1rem;
+  cursor: pointer;
+  background: var(--bg);
+  transition: background .12s;
+  gap: .75rem;
+}
+.scan-header:hover { background: #eeeee8; }
+
+.scan-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: .15rem;
+  flex: 1;
+}
+.scan-filename { font-weight: 500; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scan-date     { font-size: .75rem; color: var(--text-muted); }
+
+.scan-meta {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-shrink: 0;
+  font-size: .82rem;
+  color: var(--text-muted);
+}
+.expand-icon { font-size: .75rem; opacity: .6; }
+
+/* ── Scan Results Panel ───────────────────────────────────────────────────── */
+.scan-results {
+  padding: 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.filter-bar {
+  display: flex;
+  gap: .5rem;
+  margin-bottom: .85rem;
+  flex-wrap: wrap;
+}
+
+.filter-input {
+  flex: 1;
+  min-width: 140px;
+  padding: .4rem .65rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: .85rem;
+  outline: none;
+  transition: border-color .15s;
+}
+.filter-input:focus { border-color: var(--accent); }
+
+/* ── Book List ────────────────────────────────────────────────────────────── */
+.book-list { display: flex; flex-direction: column; gap: .45rem; }
+
+.book-row {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .5rem .65rem;
+  border-radius: 5px;
+  background: var(--bg);
+  font-size: .875rem;
+}
+.book-index {
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 28px;
+  padding-top: .15rem;
+}
+.book-title  { font-weight: 500; }
+.book-author { color: var(--text-muted); font-size: .82rem; margin-top: .1rem; }
+.book-raw    { color: var(--text-muted); font-size: .75rem; font-style: italic; margin-top: .15rem; }
+
+/* ── Utility ──────────────────────────────────────────────────────────────── */
+.empty-message   { color: var(--text-muted); font-size: .875rem; padding: .5rem 0; }
+.processing-msg  { color: #8d3d00; font-size: .875rem; }
+.error-msg       { color: var(--danger); font-size: .875rem; }
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  header { padding: 1rem; }
+  .card  { padding: 1rem; }
+  .scan-header { flex-wrap: wrap; }
+  .scan-meta { flex-wrap: wrap; }
+}

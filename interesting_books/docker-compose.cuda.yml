@@ -1,0 +1,29 @@
+# docker-compose.cuda.yml — NVIDIA GPU override
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.cuda.yml up --build
+#
+# Requirements on the host:
+#   • NVIDIA driver ≥ 525
+#   • NVIDIA Container Toolkit  (https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/)
+#   • docker compose v2 with GPU resource support
+#
+# What this file changes vs the base compose:
+#   1. Adds the TORCH_DEVICE=cuda build arg → installs the CUDA 12.1 wheel
+#   2. Sets TROCR_DEVICE=cuda at runtime → model and tensors move to the GPU
+#   3. Reserves one NVIDIA GPU for the api container
+
+services:
+  api:
+    build:
+      args:
+        TORCH_DEVICE: cuda
+    environment:
+      TROCR_DEVICE: cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

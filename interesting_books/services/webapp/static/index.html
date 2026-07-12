@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Scan a bookshelf and discover your next read.">
+  <title>Interesting Books</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Interesting Books</h1>
+  <p class="subtitle">Photograph a library shelf — find your next read</p>
+</header>
+
+<main>
+
+  <!-- ── Upload Section ───────────────────────────────────────────────────── -->
+  <section class="card upload-section" aria-label="Upload a shelf photo">
+    <h2>Scan a Shelf</h2>
+    <form id="upload-form" novalidate>
+
+      <div id="drop-zone" class="drop-zone" role="button" tabindex="0"
+           aria-label="Drop a shelf photo here or click to browse">
+        <!-- Upload icon (inline SVG — no external dependencies) -->
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <p>Drop a shelf photo here or <span class="link">click to browse</span></p>
+        <p class="hint">JPG or PNG &mdash; up to 20 MB</p>
+        <input type="file" id="file-input" accept="image/jpeg,image/jpg,image/png"
+               aria-label="Choose shelf photo" hidden>
+      </div>
+
+      <!-- Preview appears here after a file is chosen -->
+      <div id="file-preview" class="file-preview hidden" aria-live="polite">
+        <img src="" alt="Selected shelf photo preview">
+        <div>
+          <div class="file-name"></div>
+          <div class="file-size"></div>
+        </div>
+      </div>
+
+      <button type="submit" id="upload-btn" class="btn btn-primary" disabled>
+        <!-- Upload arrow icon -->
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+          <polyline points="16 16 12 12 8 16"/>
+          <line x1="12" y1="12" x2="12" y2="21"/>
+          <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+        </svg>
+        Scan Books
+      </button>
+    </form>
+
+    <div id="upload-status" class="status-msg" aria-live="polite"></div>
+  </section>
+
+  <!-- ── Scan History ──────────────────────────────────────────────────────── -->
+  <section class="card" aria-label="Scan history">
+    <div class="section-header">
+      <h2>Scan History</h2>
+      <button class="btn btn-secondary" onclick="refreshScans()" aria-label="Refresh scan list">
+        <!-- Refresh icon -->
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        Refresh
+      </button>
+    </div>
+    <div id="scan-list" class="scan-list" aria-live="polite">
+      <p class="empty-message">No scans yet. Upload an image above.</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
