@@ -1,0 +1,14 @@
+{
+  "tourist_spot": {
+    "cost_delta_per_weight": -30,
+    "description": "Discount applied when a route passes a tourist attraction; scales with tourist_weight."
+  },
+  "rest_stop": {
+    "cost_delta_per_weight": -10,
+    "description": "Small discount for routes passing a designated safe rest stop; scales with safety_weight."
+  },
+  "fuel_station": {
+    "cost_delta_per_weight": -5,
+    "description": "Mild preference for routes passing fuel stations even when refueling isn't required; scales with safety_weight."
+  }
+}
