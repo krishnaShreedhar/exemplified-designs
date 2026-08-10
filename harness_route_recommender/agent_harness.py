@@ -1,7 +1,7 @@
 """
-Minimal agentic harness: an NVIDIA-hosted LLM decides when to call the
-TSP solver as a tool, we execute it, and the model turns the raw result
-into a natural-language answer.
+Agentic harness: an NVIDIA-hosted LLM decides when to call route-planning
+tools, we execute them, and the model turns the raw result into a
+natural-language answer.
 
 The "harness" is this loop:
 
@@ -13,10 +13,21 @@ The "harness" is this loop:
         -> repeat until the model responds with plain content (no more
            tool calls), or we hit a safety cap on iterations
 
+Route planning here is two-stage (see docs/02-multi-stage-architecture.md):
+  1. TSP decides which ORDER to visit the named cities in.
+  2. Dijkstra/A* decides the actual road-level ROUTE for each leg between
+     consecutive cities in that order, subject to preferences (tourist
+     spots, safety) and optional hard constraints (max miles between fuel).
+The model can either drive these stages one at a time (plan_city_order,
+then plan_route_between_cities per leg) or call plan_full_trip once to
+get both -- see tools/specs.py for the full tool descriptions that guide
+which it picks.
+
 Run it as:
     export NVIDIA_API_KEY=...
-    python agent_harness.py "What's the fastest round trip visiting
-        Denver, Austin, and Seattle starting from Chicago?"
+    python agent_harness.py "Plan a trip visiting Denver, Austin, and
+        Seattle starting from Chicago, avoiding more than 300 miles
+        between fuel stops."
 
 Or with no argument for an interactive prompt.
 """
@@ -27,23 +38,37 @@ import sys
 
 from openai import OpenAI
 
-from tools import TOOL_SPECS, dispatch_tool_call, parse_tool_call_arguments
+from tools.dispatch import dispatch_tool_call, parse_tool_call_arguments
+from tools.specs import TOOL_SPECS
 
 MODEL = os.getenv("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b")
-MAX_TOOL_ITERATIONS = 6
+MAX_TOOL_ITERATIONS = 8
 
 SYSTEM_PROMPT = """You are a route-planning assistant. You have access to a \
-fixed database of cities and the distances between them, via tools -- you \
-do not know these distances yourself and must not guess them.
+fixed database of cities, distances, and local road networks (waypoints \
+with fuel stations, tourist spots, and rest stops) via tools -- you do not \
+know any of this yourself and must not guess it.
 
-When the user asks for the best route to visit a set of cities (a full \
-round trip that returns to the start), call the solve_tsp tool rather than \
-reasoning about distances yourself. If you are unsure whether a city name \
-is supported, call list_available_cities first.
+Route planning has two stages: (1) TSP decides which order to visit the \
+named cities in, and (2) Dijkstra/A* decides the actual road-level route \
+for each leg between consecutive cities, honoring soft preferences \
+(tourist_weight, safety_weight) and any hard constraint the user states \
+(max_miles_between_fuel). Use plan_full_trip for one-call end-to-end \
+planning; use plan_city_order and plan_route_between_cities separately \
+when you need to inspect or explain a single stage, or re-route one leg.
+
+If you are unsure whether a city name is supported, call \
+list_available_cities first. If the user asks what preferences or \
+constraints are supported, call list_heuristics before guessing. If the \
+user asks for a constraint that isn't supported by any tool (e.g. "avoid \
+toll roads"), call log_unsupported_constraint and then tell them plainly \
+it isn't supported yet -- never pretend it was applied. If the user asks \
+to see, visualize, or get a map of a route, call visualize_trip and share \
+the returned file path.
 
 After a tool call returns, explain the result to the user in plain \
-language: the order of cities to visit and the total distance. Do not \
-just dump raw JSON."""
+language -- the visit order, the route each leg takes, total distance, \
+and whether any constraint was satisfied. Do not just dump raw JSON."""
 
 
 def make_client() -> OpenAI:
@@ -113,7 +138,7 @@ def main():
         print(run_agent(query, client))
         return
 
-    print("TSP route agent. Ctrl-C or empty line to quit.")
+    print("Route-planning agent. Ctrl-C or empty line to quit.")
     while True:
         try:
             query = input("\nyou> ").strip()

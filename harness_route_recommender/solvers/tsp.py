@@ -9,7 +9,7 @@ scaling well before ~12 cities (11! = 39.9M permutations).
 
 import itertools
 
-from city_data import CITIES, DISTANCES
+from data.cities import CITIES, DISTANCES
 
 
 class TSPError(ValueError):
